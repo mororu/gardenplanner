@@ -248,6 +248,22 @@
 			fehlerKasten?.focus();
 			return;
 		}
+		/*
+			**Die Rückfrage behält den Fokus an der Karte** (Meldung Manuel,
+			2026-12-06): bis dahin fiel dieser Fall durch auf `meldungKasten`, der
+			für die Rückfrage leer ist — der Fokus sprang an den Seitenkopf, und am
+			Telefon stand die Frage danach ausserhalb des Bilds, ohne dass klar war,
+			dass noch etwas zu bestätigen ist. Die Karte wird mittig gezeigt, damit
+			Frage und Knöpfe zusammen im Bild stehen.
+		*/
+		if (typeof daten?.art === 'string' && daten.art === 'fragenAbernten' && zielZeile !== null) {
+			const rueckfrage = document.getElementById(`abernten-rueckfrage-${zielZeile}`);
+			if (rueckfrage !== null) {
+				rueckfrage.focus({ preventScroll: true });
+				rueckfrage.closest('li')?.scrollIntoView({ block: 'center' });
+				return;
+			}
+		}
 		meldungKasten?.focus();
 	}
 
@@ -741,7 +757,15 @@
 									</div>
 
 									{#if fragtHier && frage !== null}
-										<div class="ernte__frage">
+										<!-- tabindex="-1": Ziel des Fokus nach der Antwort (`fokusNach`),
+										     nicht in der Tab-Reihenfolge. -->
+										<div
+											class="ernte__frage"
+											id="abernten-rueckfrage-{eintrag.id}"
+											role="group"
+											aria-labelledby="abernten-frage-{eintrag.id}"
+											tabindex="-1"
+										>
 											<p class="fliesstext" id="abernten-frage-{eintrag.id}">
 												{frage.kultur}{#if frage.ort !== null}, {frage.ort}{/if} abräumen? Die Zeile ist
 												dann für alle weg.
