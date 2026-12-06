@@ -154,25 +154,20 @@
 	</p>
 
 	<!--
-		Der Weg zum Inhalt. **Ein gewöhnlicher Link und kein eingebetteter
-		Betrachter**: der Browser des Geräts kann PDF besser, als diese Seite es
-		nachbauen könnte, und ein `<iframe>` lüde mehrere Megabyte, bevor jemand
-		danach gefragt hat.
-
-		**`target="_blank"` mit `rel="noopener"`**: das Dokument öffnet neben der
-		Anwendung und nicht an ihrer Stelle — wer es gelesen hat, ist mit einem
-		Griff zurück in der Liste, statt sich durch die Geschichte des Browsers zu
-		arbeiten. `noopener` ist dabei Pflicht und keine Zierde: ohne es bekäme das
-		geöffnete Dokument über `window.opener` einen Griff an diese Seite.
+		Der Weg zum Inhalt — **seit dem 2026-12-06 zur Ansicht in der Anwendung**
+		und nicht mehr zur Datei. Bis dahin stand hier ein Link auf `/datei` mit
+		`target="_blank"`, begründet damit, dass der Browser des Geräts PDF besser
+		kann. In der vom Homescreen gestarteten Anwendung auf dem iPhone öffnete die
+		Datei aber bildschirmfüllend und ohne Weg zurück (Meldung Manuel, auf dem
+		Gerät abgenommen). Die ganze Begründung steht an
+		$lib/components/PdfAnsicht.svelte; die Datei liefert weiterhin `/datei`.
 
 		resolve() ist Pflicht für interne Ziele (svelte/no-navigation-without-resolve);
 		das dynamische Segment reist als zweites Argument mit.
 	-->
 	<a
 		class="button-primary"
-		href={resolve('/wissen/dokument/[id]/datei', { id: String(data.dokument.id) })}
-		target="_blank"
-		rel="noopener"
+		href={resolve('/wissen/dokument/[id]/ansehen', { id: String(data.dokument.id) })}
 	>
 		Dokument öffnen
 	</a>

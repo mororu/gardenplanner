@@ -61,6 +61,13 @@ import { aufgabenStapelAnlegen } from '../src/lib/server/db/queries/tasks.ts';
 import { blattAnlegen } from '../src/lib/server/db/queries/sheets.ts';
 import { dokumentAnlegen } from '../src/lib/server/db/queries/documents.ts';
 import { ablagenamenErzeugen, dateiAblegen } from '../src/lib/server/ablage.ts';
+import {
+	protokolleLesen,
+	protokollVermerken,
+	traktandenlistenLesen,
+	traktandenlisteVermerken,
+} from '../src/lib/server/db/queries/meetings.ts';
+import { protokollAblegen, traktandenlisteAblegen } from '../src/lib/server/protokollablage.ts';
 import { einzelaufgabeAusschreiben } from '../src/lib/server/db/queries/signup-tasks.ts';
 
 /**
@@ -713,6 +720,26 @@ try {
 		dokumentAblage,
 		dokumentInhalt.byteLength
 	);
+	/*
+	 * **Ein Protokoll und eine Traktandenliste, seit dem 2026-12-06**: die zwei
+	 * Ansichtsseiten /sitzungen/protokoll/[id] und /sitzungen/traktandenliste/[id]
+	 * brauchen eine Zeile, sonst mässe der Sweep dort eine 404. Das Protokoll ist
+	 * dieselbe kürzeste Bytefolge wie das Merkblatt; pdf.js kann sie nicht lesen,
+	 * und gemessen wird darum der Fehlerzustand der Ansicht — die Seite darum
+	 * herum ist dieselbe. `memberId: 1` ist die Adminperson, die `saeen` als
+	 * erste anlegt.
+	 */
+	protokollVermerken({
+		sitzungAm: Math.floor(Date.now() / 1000),
+		datei: protokollAblegen(dokumentInhalt),
+		memberId: 1,
+	});
+	const protokollSaat = protokolleLesen()[0]!.id;
+	traktandenlisteVermerken({
+		datei: traktandenlisteAblegen('Traktanden\n\n1. Kompost umsetzen\n'),
+		memberId: 1,
+	});
+	const traktandenlisteSaat = traktandenlistenLesen()[0]!.id;
 	await browser.besuchen(`${adresse}/wissen`);
 
 	await breiteHalten('/wissen');
@@ -3263,16 +3290,19 @@ try {
 	const DYNAMISCHE_PFADE: Record<string, string> = {
 		'wissen/[id]': `wissen/${blattAbsaetze}`,
 		'wissen/dokument/[id]': `wissen/dokument/${dokumentMerkblatt}`,
+		'wissen/dokument/[id]/ansehen': `wissen/dokument/${dokumentMerkblatt}/ansehen`,
+		'sitzungen/protokoll/[id]': `sitzungen/protokoll/${protokollSaat}`,
+		'sitzungen/traktandenliste/[id]': `sitzungen/traktandenliste/${traktandenlisteSaat}`,
 	};
 	const mitPlatzhalter = seitenVerzeichnisse.filter((pfad) => /\[[^\]]+\]/.test(pfad)).sort();
 	pruefen(
-		`alle fünfzehn Seiten sind aus dem Verzeichnisbaum abgeleitet (gefunden: ${seitenVerzeichnisse.length}), und jede dynamische Route hat ihren Wert`,
-		seitenVerzeichnisse.length === 15 &&
+		`alle achtzehn Seiten sind aus dem Verzeichnisbaum abgeleitet (gefunden: ${seitenVerzeichnisse.length}), und jede dynamische Route hat ihren Wert`,
+		seitenVerzeichnisse.length === 18 &&
 			mitPlatzhalter.join(' ') === Object.keys(DYNAMISCHE_PFADE).sort().join(' '),
 		`dynamisch im Baum: ${mitPlatzhalter.join(' ') || '(keine)'}, zugeordnet: ${Object.keys(DYNAMISCHE_PFADE).join(' ')}`
 	);
 	/*
-	 * Die Fehlerseite steht als fünfzehnte, über einen Pfad, den es nicht gibt. Sie
+	 * Die Fehlerseite steht als neunzehnte, über einen Pfad, den es nicht gibt. Sie
 	 * ist keine `+page.svelte` und käme aus dem Verzeichnisbaum darum nie —
 	 * gestaltet ist sie trotzdem, und ihre Zusage („lesbarer Kontrast auch für
 	 * die Statuszeile", Spec 1.2) hat bis heute nichts gemessen.

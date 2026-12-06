@@ -4170,8 +4170,8 @@ try {
 		 * Verlust.
 		 */
 		[
-			`alle fünfzehn Seitenkomponenten sind eingesammelt (gefunden: ${seitenPfade.length})`,
-			seitenPfade.length === 15,
+			`alle achtzehn Seitenkomponenten sind eingesammelt (gefunden: ${seitenPfade.length})`,
+			seitenPfade.length === 18,
 		] as const,
 		// Vier bis zum 2026-09-13, fünf seit /ernte, sechs seit /sitzungen, sieben
 		// seit /wellness, acht seit dem Löschen auf /wissen: jede dieser Seiten
@@ -4183,8 +4183,9 @@ try {
 		// hierher, weil das Blatt, auf dem es sonst melden würde, gerade
 		// verschwunden ist.
 		//
-		// **Neun und nicht fünfzehn, obwohl es fünfzehn Seiten sind.** /archiv
-		// und /einzelaufgaben haben keine Meldungsregion, weil sie nichts zu melden
+		// **Neun und nicht achtzehn, obwohl es achtzehn Seiten sind.** /archiv,
+		// /einzelaufgaben und die drei Ansichtsseiten (Protokoll, Traktandenliste,
+		// Dokument) haben keine Meldungsregion, weil sie nichts zu melden
 		// haben: sie lesen nur, exportieren kein `actions`, und eine Region ohne
 		// Vorgang wäre eine Ansage, die nie kommt. Die zwei Zahlen dieser Wache
 		// zählen darum Verschiedenes und bewegen sich nicht gemeinsam.

@@ -444,10 +444,9 @@
 					{#each data.traktandenlisten as liste (liste.id)}
 						<li class="karte karte--eng">
 							<!--
-								Ein gewöhnlicher Link und kein `download`-Attribut, aus demselben
-								Grund wie bei den Protokollen darunter: die Ausgabe schickt
-								`Content-Disposition: attachment`. `target="_blank"` ebenfalls aus
-								demselben Grund wie dort.
+								**Zur Ansicht in der Anwendung und nicht zur Datei**, aus demselben
+								Grund wie bei den Protokollen darunter. Die Datei selbst liefert
+								/sitzungen/liste/[id].
 
 								**Eine eigene Route und nicht `/sitzungen/[id]`**: die Kennungen
 								kommen aus zwei Tabellen und überdeckten einander — die Liste 3
@@ -456,12 +455,7 @@
 								resolve() ist Pflicht für interne Ziele
 								(svelte/no-navigation-without-resolve).
 							-->
-							<a
-								class="eintrag"
-								href={resolve(`/sitzungen/liste/${liste.id}`)}
-								target="_blank"
-								rel="noopener"
-							>
+							<a class="eintrag" href={resolve(`/sitzungen/traktandenliste/${liste.id}`)}>
 								Traktandenliste vom {datumLang(liste.createdAt)}
 							</a>
 							<p class="hinweis hinweis--ziffern">
@@ -487,29 +481,16 @@
 					{#each data.protokolle as protokoll (protokoll.id)}
 						<li class="karte karte--eng">
 							<!--
-								Ein gewöhnlicher Link und kein `download`-Attribut: die Ausgabe
-								schickt `Content-Disposition: attachment`, und damit lädt der
-								Browser die Datei ohnehin herunter. Das Attribut wäre dieselbe
-								Aussage ein zweites Mal, an der Stelle, die sie nicht durchsetzt.
-
-								**`target="_blank"` mit `rel="noopener"`** (Meldung Manuel,
-								2026-12-06): in der installierten Anwendung (`display:
-								standalone`) gibt es keine Browserleiste. Öffnete das Telefon das
-								PDF an der Stelle der Anwendung, fehlte jeder Weg zurück, und sie
-								musste ganz geschlossen werden. Neben der Anwendung geöffnet,
-								trägt das Fenster des Systems seinen eigenen Knopf zum Schliessen —
-								dieselbe Bauform wie „Dokument öffnen“ auf /wissen/dokument/[id],
-								die Begründung zu `noopener` steht dort.
+								**Zur Ansicht in der Anwendung und nicht zur Datei** (Meldung
+								Manuel, 2026-12-06): in der installierten Anwendung auf dem iPhone
+								öffnete die Datei ohne Weg zurück, auch mit `target="_blank"`.
+								Die Begründung steht an $lib/components/PdfAnsicht.svelte; die
+								Datei selbst liefert weiterhin /sitzungen/[id].
 
 								resolve() ist Pflicht für interne Ziele
 								(svelte/no-navigation-without-resolve).
 							-->
-							<a
-								class="eintrag"
-								href={resolve(`/sitzungen/${protokoll.id}`)}
-								target="_blank"
-								rel="noopener"
-							>
+							<a class="eintrag" href={resolve(`/sitzungen/protokoll/${protokoll.id}`)}>
 								Protokoll der Sitzung vom {datumLang(protokoll.sitzungAm)}
 							</a>
 							<p class="hinweis hinweis--ziffern">
